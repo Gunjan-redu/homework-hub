@@ -29,22 +29,14 @@ CREATE TABLE problems(
 
 );
 
-create table assignments(
-	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-	student_id INT NOT NULL REFERENCES students(id) ON DELETE RESTRICT,
-	problem_id INT NOT NULL REFERENCES problems(id) ON DELETE RESTRICT,
-	assigned_at TIMESTAMPTZ  DEFAULT NOW() NOT NULL,
-	marked_complete BOOLEAN DEFAULT FALSE NOT NULL,
-	UNIQUE (student_id, problem_id)
-);
-
-CREATE TABLE submissions(
-	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-	assignment_id INT NOT NULL REFERENCES assignments(id),
-	name VARCHAR(100)  NOT NULL,
-	teacher_id INT NOT NULL REFERENCES teachers(id) ON DELETE RESTRICT,
-	login_code VARCHAR(20) UNIQUE NOT NULL,
-	secret_pair_hash VARCHAR,
-	failed_attempts int default 0 NOT NULL,
-	locked_until TIMESTAMPTZ
+CREATE TABLE submissions (
+    id            INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    assignment_id INT NOT NULL REFERENCES assignments(id) ON DELETE RESTRICT,
+    code          TEXT NOT NULL,
+    score         INT CHECK (score BETWEEN 0 AND 10),
+    feedback      TEXT,
+    status        VARCHAR(30) NOT NULL DEFAULT 'waiting_for_grading'
+                  CHECK (status IN ('waiting_for_grading', 'graded', 'failed')),
+    flagged       BOOLEAN NOT NULL DEFAULT FALSE,
+    submitted_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
