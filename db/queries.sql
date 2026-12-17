@@ -1,11 +1,10 @@
--- Teacher dashboard: one row per assignment, with attempts and best score
-
-SELECT students.name, problems.title,max(submissions.score) AS max_score, count(*) AS attempts
+-- Teacher dashboard: one row per assignment, including not-started ones
+SELECT students.name,
+       problems.title,
+       COUNT(submissions.id)  AS attempts,
+       MAX(submissions.score) AS best_score
 FROM assignments
-INNER JOIN submissions
-ON assignments.id = submissions.assignment_id
-INNER JOIN students
-ON assignments.student_id = students.id
-INNER JOIN problems
-ON assignments.problem_id  = problems.id
-GROUP BY submissions.assignment_id, name, problems.title;
+LEFT JOIN submissions ON assignments.id = submissions.assignment_id
+INNER JOIN students   ON assignments.student_id = students.id
+INNER JOIN problems   ON assignments.problem_id = problems.id
+GROUP BY assignments.id, students.name, problems.title;
