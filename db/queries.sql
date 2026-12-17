@@ -14,5 +14,3 @@ LEFT JOIN submissions ON assignments.id = submissions.assignment_id
 INNER JOIN students   ON assignments.student_id = students.id
 INNER JOIN problems   ON assignments.problem_id = problems.id
 GROUP BY assignments.id, students.name, problems.title;
-UPDATE assignments SET marked_complete = true
-WHERE problem_id = (SELECT id FROM problems WHERE title = 'Contact Book');
