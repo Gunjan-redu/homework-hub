@@ -27,3 +27,21 @@ def get_dashboard():
     INNER JOIN problems   ON assignments.problem_id = problems.id
     GROUP BY assignments.id, students.name, problems.title;''')
     return curr.fetchall()
+
+import psycopg2
+
+def send_teacher_info(name: str, email: str, hashed_pw: str):
+    try:
+        curr.execute(
+            """INSERT INTO teachers (name, email, password_hash)
+               VALUES (%s, %s, %s)
+               RETURNING id, name, email, status""",
+            (name, email, hashed_pw),
+        )
+        new_teacher = curr.fetchone()
+        conn.commit()
+        return new_teacher
+    except psycopg2.Error:
+        conn.rollback()
+        raise          # pass the error on to the endpoint
+
