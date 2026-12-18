@@ -28,7 +28,6 @@ def get_dashboard():
     GROUP BY assignments.id, students.name, problems.title;''')
     return curr.fetchall()
 
-import psycopg2
 
 def send_teacher_info(name: str, email: str, hashed_pw: str):
     try:
@@ -45,3 +44,12 @@ def send_teacher_info(name: str, email: str, hashed_pw: str):
         conn.rollback()
         raise          # pass the error on to the endpoint
 
+def verify_teacher(email: str, password: str):
+    try:
+        curr.execute("""SELECT id, password_hash,status, is_admin FROM teachers WHERE email = %s""", (email,))
+        teacher = curr.fetchone()
+        return teacher
+    except psycopg2.Error:
+        conn.rollback()
+        raise
+print(verify_teacher("2@gmail.com", "7878"))

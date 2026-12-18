@@ -19,12 +19,13 @@ class TeacherOut(BaseModel):
     email: EmailStr
     status: str
 
+class TeacherLogin(BaseModel):
+    email: Annotated[EmailStr, Field(max_length=100) ]
+    password: Annotated[str, Field(max_length= 100)]
+
 @app.get("/dashboard")
 def dashboard():
    return  get_dashboard()
-
-
-
 
 @app.post("/teachers/signup", response_model=TeacherOut)
 def teachers_signup(teacher: TeacherCreate):
@@ -38,3 +39,8 @@ def teachers_signup(teacher: TeacherCreate):
             status_code=409,
             detail="An account with this email already exists",
         )
+
+
+@app.post("/teachers/login")
+def teachers_login(teacher: TeacherLogin):
+    teacher.email = teacher.email.lower()
