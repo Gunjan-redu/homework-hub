@@ -44,7 +44,7 @@ def send_teacher_info(name: str, email: str, hashed_pw: str):
         conn.rollback()
         raise          # pass the error on to the endpoint
 
-def verify_teacher(email: str, password: str):
+def get_teacher_by_email(email: str):
     try:
         curr.execute("""SELECT id, password_hash,status, is_admin FROM teachers WHERE email = %s""", (email,))
         teacher = curr.fetchone()
@@ -52,4 +52,3 @@ def verify_teacher(email: str, password: str):
     except psycopg2.Error:
         conn.rollback()
         raise
-print(verify_teacher("2@gmail.com", "7878"))
