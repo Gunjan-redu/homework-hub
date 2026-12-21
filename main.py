@@ -3,7 +3,6 @@ from pydantic import BaseModel, EmailStr, Field
 from typing import Annotated
 from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
-
 from db import get_dashboard, send_teacher_info, get_teacher_by_email
 from login_token import create_access_token
 

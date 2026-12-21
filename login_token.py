@@ -1,5 +1,4 @@
 import jwt
-from pydantic import EmailStr
 from datetime import datetime, timezone, timedelta
 from dotenv import load_dotenv
 import os
