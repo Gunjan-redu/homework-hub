@@ -52,3 +52,13 @@ def get_teacher_by_email(email: str):
     except psycopg2.Error:
         conn.rollback()
         raise
+
+
+def get_teacher_by_id(id: int):
+    try:
+        curr.execute('''SELECT id, name, email, status, is_admin FROM teachers WHERE id = %s''', (id,))
+        teacher = curr.fetchone()
+        return  teacher
+    except psycopg2.Error:
+        conn.rollback()
+        raise
