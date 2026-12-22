@@ -1,10 +1,11 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, EmailStr, Field
 from typing import Annotated
 from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
 from db import get_dashboard, send_teacher_info, get_teacher_by_email
 from login_token import create_access_token
+from fastapi.security import OAuth2PasswordRequestForm
 
 app = FastAPI()
 
@@ -22,6 +23,9 @@ class TeacherOut(BaseModel):
 class TeacherLogin(BaseModel):
     email: Annotated[EmailStr, Field(max_length=100) ]
     password: Annotated[str, Field(max_length= 72)]
+
+
+
 
 @app.get("/dashboard")
 def dashboard():
@@ -42,11 +46,11 @@ def teachers_signup(teacher: TeacherCreate):
 
 
 @app.post("/teachers/login")
-def teachers_login(teacher: TeacherLogin):
-    teacher.email = teacher.email.lower()
-    res = get_teacher_by_email(teacher.email)
+def teachers_login(form: Annotated[OAuth2PasswordRequestForm, Depends(OAuth2PasswordRequestForm)]):
+    form.username = form.username.lower()
+    res = get_teacher_by_email(form.username)
     if res:
-        if verify_password(res["password_hash"], teacher.password):
+        if verify_password(res["password_hash"], form.password):
             if res["status"] == 'approved':
                 token = create_access_token(res["id"])
                 return {
