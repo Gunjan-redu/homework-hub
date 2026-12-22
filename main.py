@@ -20,13 +20,6 @@ class TeacherOut(BaseModel):
     email: EmailStr
     status: str
 
-class TeacherLogin(BaseModel):
-    email: Annotated[EmailStr, Field(max_length=100) ]
-    password: Annotated[str, Field(max_length= 72)]
-
-
-
-
 @app.get("/dashboard")
 def dashboard():
    return  get_dashboard()
@@ -46,7 +39,7 @@ def teachers_signup(teacher: TeacherCreate):
 
 
 @app.post("/teachers/login")
-def teachers_login(form: Annotated[OAuth2PasswordRequestForm, Depends(OAuth2PasswordRequestForm)]):
+def teachers_login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
     form.username = form.username.lower()
     res = get_teacher_by_email(form.username)
     if res:
