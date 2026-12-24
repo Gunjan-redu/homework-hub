@@ -75,7 +75,7 @@ def admin_approve_teacher(teacher_id:int,  admin : Annotated[dict, Depends(get_c
     return res
 
 @app.post("/admin/teachers/{teacher_id}/reject", response_model=TeacherOut)
-def admin_approve_teacher(teacher_id:int,  admin : Annotated[dict, Depends(get_current_admin)]):
+def admin_reject_teacher(teacher_id:int,  admin : Annotated[dict, Depends(get_current_admin)]):
 
     res = reject_teacher(teacher_id)
     if not res:
