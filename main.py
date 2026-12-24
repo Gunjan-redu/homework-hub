@@ -6,6 +6,7 @@ from psycopg2.errors import UniqueViolation
 from db import get_dashboard, send_teacher_info, get_teacher_by_email
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
+from dependencies import get_current_teacher
 
 app = FastAPI()
 
@@ -21,8 +22,8 @@ class TeacherOut(BaseModel):
     status: str
 
 @app.get("/dashboard")
-def dashboard():
-   return  get_dashboard()
+def dashboard(teacher: Annotated[dict, Depends(get_current_teacher)]):
+   return  get_dashboard(teacher["id"])
 
 @app.post("/teachers/signup", response_model=TeacherOut)
 def teachers_signup(teacher: TeacherCreate):
