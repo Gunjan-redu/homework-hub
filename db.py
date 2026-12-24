@@ -82,3 +82,24 @@ def get_pending_teachers():
     except psycopg2.Error:
         conn.rollback()
         raise
+
+
+def approve_teacher(teacher_id:int):
+    try:
+        curr.execute('''
+            UPDATE teachers
+            SET status = 'approved'
+            WHERE id = %s
+            RETURNING id, name, email, status
+        ''', (teacher_id,))
+        teacher = curr.fetchone()
+        conn.commit()
+
+        return teacher
+    except psycopg2.Error:
+        conn.rollback()
+        raise
+
+
+
+

@@ -3,7 +3,7 @@ from pydantic import BaseModel, EmailStr, Field
 from typing import Annotated
 from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
-from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers
+from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers, approve_teacher
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
 from dependencies import get_current_teacher, get_current_admin
@@ -65,3 +65,10 @@ def teachers_login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
 def teachers_pending(teacher : Annotated[dict, Depends(get_current_admin)]):
     return get_pending_teachers()
 
+@app.post("/admin/teachers/{teacher_id}/approve", response_model=TeacherOut)
+def admin_approve_teacher(teacher_id:int,  admin : Annotated[dict, Depends(get_current_admin)]):
+
+    res = approve_teacher(teacher_id)
+    if not res:
+        raise HTTPException(status_code=404, detail="This id doesn't exist")
+    return res
