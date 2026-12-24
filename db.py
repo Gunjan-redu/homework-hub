@@ -69,3 +69,15 @@ def get_teacher_by_id(id: int):
     except psycopg2.Error:
         conn.rollback()
         raise
+
+def get_pending_teachers():
+    try:
+        curr.execute('''
+            SELECT id, name, email 
+            FROM teachers
+            WHERE status = 'pending'
+        ''')
+        pending_teachers = curr.fetchall()
+        return pending_teachers
+    except psycopg2.Error:
+        conn.rollback()

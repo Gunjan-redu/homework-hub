@@ -3,7 +3,7 @@ from pydantic import BaseModel, EmailStr, Field
 from typing import Annotated
 from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
-from db import get_dashboard, send_teacher_info, get_teacher_by_email
+from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
 from dependencies import get_current_teacher
@@ -59,4 +59,9 @@ def teachers_login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
 
 
     raise HTTPException(status_code=401,detail = "Email or Password is incorrect.")
+
+
+@app.get("/admin/teachers/pending")
+def teachers_pending():
+    return get_pending_teachers()
 
