@@ -6,7 +6,7 @@ from psycopg2.errors import UniqueViolation
 from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
-from dependencies import get_current_teacher
+from dependencies import get_current_teacher, get_current_admin
 
 app = FastAPI()
 
@@ -62,6 +62,6 @@ def teachers_login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
 
 
 @app.get("/admin/teachers/pending")
-def teachers_pending():
+def teachers_pending(teacher : Annotated[dict, Depends(get_current_admin)]):
     return get_pending_teachers()
 

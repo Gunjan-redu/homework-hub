@@ -4,6 +4,9 @@ from fastapi.security import OAuth2PasswordBearer
 from dotenv import load_dotenv
 from fastapi import Depends, HTTPException
 import os
+
+from jwt import InvalidTokenError
+
 from db import get_teacher_by_id
 
 load_dotenv()
@@ -29,4 +32,9 @@ def get_current_teacher(token: Annotated[str, Depends(oauth2_scheme)]):
             return res
     except jwt.InvalidTokenError:
         raise HTTPException(status_code= 401, detail="Invalid  Token")
-    
+
+
+def get_current_admin(teacher: Annotated[dict, Depends(get_current_teacher)]):
+    if not teacher["is_admin"]:
+        raise HTTPException(status_code= 403, detail="You are not authorised to view this page")
+    return teacher

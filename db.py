@@ -81,3 +81,4 @@ def get_pending_teachers():
         return pending_teachers
     except psycopg2.Error:
         conn.rollback()
+        raise
