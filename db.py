@@ -1,13 +1,16 @@
+import random
+
 import psycopg2
 from dotenv import load_dotenv
 import os
 from psycopg2.extras import RealDictCursor
 
+from login_codes import generate_login_code
+
 load_dotenv()
 
 conn = psycopg2.connect(os.getenv("DATABASE_URL"))
 curr = conn.cursor(cursor_factory=RealDictCursor)
-
 
 
 def get_dashboard(teacher_id: int):
@@ -35,7 +38,6 @@ def get_dashboard(teacher_id: int):
         conn.rollback()
         raise
 
-
 def send_teacher_info(name: str, email: str, hashed_pw: str):
     try:
         curr.execute(
@@ -60,7 +62,6 @@ def get_teacher_by_email(email: str):
         conn.rollback()
         raise
 
-
 def get_teacher_by_id(id: int):
     try:
         curr.execute('''SELECT id, name, email, status, is_admin FROM teachers WHERE id = %s''', (id,))
@@ -83,7 +84,6 @@ def get_pending_teachers():
         conn.rollback()
         raise
 
-
 def approve_teacher(teacher_id:int):
     try:
         curr.execute('''
@@ -99,6 +99,7 @@ def approve_teacher(teacher_id:int):
     except psycopg2.Error:
         conn.rollback()
         raise
+
 def reject_teacher(teacher_id:int):
     try:
         curr.execute('''
@@ -115,7 +116,33 @@ def reject_teacher(teacher_id:int):
         conn.rollback()
         raise
 
+MAX_CODE_ATTEMPTS = 5
 
+def get_student_login_code(student_name: str):
+    try:
+        for _ in range(MAX_CODE_ATTEMPTS):
+            code = generate_login_code(student_name)
+            curr.execute(
+                "SELECT EXISTS (SELECT 1 FROM students WHERE login_code = %s)",
+                (code,),
+            )
+            if not curr.fetchone()["exists"]:
+                return code
+    except psycopg2.Error:
+        conn.rollback()
+        raise
 
+    # Only reached if all 5 codes were already taken
+    raise RuntimeError("Could not generate a unique login code")
+
+def add_student(student_name: str, teacher_id:int, login_code:str):
+    try:
+        curr.execute('''INSERT INTO students (name, teacher_id, login_code) VALUES ( %s, %s, %s) RETURNING id,  login_code''',  (student_name, teacher_id, login_code))
+        student = curr.fetchone()
+        conn.commit()
+        return student
+    except psycopg2.Error:
+        conn.rollback()
+        raise
 
 
