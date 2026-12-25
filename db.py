@@ -135,7 +135,7 @@ def get_student_login_code(student_name: str):
     # Only reached if all 5 codes were already taken
     raise RuntimeError("Could not generate a unique login code")
 
-def add_student_endpoint(student_name: str, teacher_id:int, login_code:str):
+def add_student(student_name: str, teacher_id:int, login_code:str):
     try:
         curr.execute('''INSERT INTO students (name, teacher_id, login_code) VALUES ( %s, %s, %s) RETURNING id, name, login_code''',  (student_name, teacher_id, login_code))
         student = curr.fetchone()
@@ -146,3 +146,12 @@ def add_student_endpoint(student_name: str, teacher_id:int, login_code:str):
         raise
 
 
+def fetch_students(teacher_id: int):
+    try:
+        curr.execute('''SELECT id, name, login_code FROM students WHERE teacher_id = %s ORDER BY name''', (teacher_id,))
+        students = curr.fetchall()
+        return students
+
+    except psycopg2.Error:
+        conn.rollback()
+        raise

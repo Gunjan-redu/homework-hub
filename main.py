@@ -3,7 +3,8 @@ from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from typing import Annotated
 from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
-from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers, approve_teacher, reject_teacher, get_student_login_code, add_student_endpoint
+from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers, approve_teacher, \
+    reject_teacher, get_student_login_code, add_student, fetch_students
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
 from dependencies import get_current_teacher, get_current_admin
@@ -86,13 +87,21 @@ def admin_reject_teacher(teacher_id:int,  admin : Annotated[dict, Depends(get_cu
 
 
 @app.post("/students")
-def students(student:StudentCreate, teacher: Annotated[dict, Depends(get_current_teacher)]):
+def create_student(student:StudentCreate, teacher: Annotated[dict, Depends(get_current_teacher)]):
     try:
       login_code = get_student_login_code(student.name)
-      student =  add_student_endpoint(student.name, teacher["id"], login_code)
+      student =  add_student(student.name, teacher["id"], login_code)
     except RuntimeError:
         raise HTTPException(status_code=503, detail="Couldn't generate the login code. Please try again.")
     except UniqueViolation:
         raise HTTPException(status_code= 409, detail="Login code not available anymore. Please try again")
 
     return student
+
+@app.get("/students")
+def show_students(teacher: Annotated[dict, Depends(get_current_teacher)]):
+    students = fetch_students(teacher["id"])
+    
+    return students
+
+
