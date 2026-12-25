@@ -135,9 +135,9 @@ def get_student_login_code(student_name: str):
     # Only reached if all 5 codes were already taken
     raise RuntimeError("Could not generate a unique login code")
 
-def add_student(student_name: str, teacher_id:int, login_code:str):
+def add_student_endpoint(student_name: str, teacher_id:int, login_code:str):
     try:
-        curr.execute('''INSERT INTO students (name, teacher_id, login_code) VALUES ( %s, %s, %s) RETURNING id,  login_code''',  (student_name, teacher_id, login_code))
+        curr.execute('''INSERT INTO students (name, teacher_id, login_code) VALUES ( %s, %s, %s) RETURNING id, name, login_code''',  (student_name, teacher_id, login_code))
         student = curr.fetchone()
         conn.commit()
         return student
