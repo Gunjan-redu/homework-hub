@@ -36,9 +36,6 @@ def test_exp_is_in_the_future(monkeypatch):
     now = datetime.now(timezone.utc).timestamp()
     assert payload["exp"] > now
 
-
-
-
 def test_payload_contains_only_sub_iat_exp(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", TEST_SECRET)
     monkeypatch.setenv("TOKEN_EXPIRE_MINUTES", "2")
@@ -47,3 +44,50 @@ def test_payload_contains_only_sub_iat_exp(monkeypatch):
     payload = jwt.decode(token, TEST_SECRET, algorithms=["HS256"])
 
     assert set(payload.keys()) == {"sub", "iat", "exp"}
+
+def test_exp_is_expire_minutes_after_iat(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", TEST_SECRET)
+    monkeypatch.setenv("TOKEN_EXPIRE_MINUTES", "2")
+
+    token = create_access_token(90)
+    payload = jwt.decode(token, TEST_SECRET, algorithms=["HS256"])
+
+    assert payload["exp"] - payload["iat"] == 2 * 60
+
+def test_wrong_secret_is_rejected(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", TEST_SECRET)
+    monkeypatch.setenv("TOKEN_EXPIRE_MINUTES", "2")
+
+    token = create_access_token(90)
+
+    with pytest.raises(jwt.InvalidSignatureError):
+         jwt.decode(token, "a-completely-different-test-secret-456", algorithms=["HS256"])
+
+
+def test_expired_token_rejected(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", TEST_SECRET)
+    monkeypatch.setenv("TOKEN_EXPIRE_MINUTES", "-1")
+
+    token = create_access_token(90)
+
+    with pytest.raises(jwt.ExpiredSignatureError):
+         jwt.decode(token, TEST_SECRET, algorithms=["HS256"])
+
+def test_tampered_token_is_rejected(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", TEST_SECRET)
+    monkeypatch.setenv("TOKEN_EXPIRE_MINUTES", "2")
+
+    token = create_access_token(90)
+
+    # A JWT is three parts joined by dots: header.payload.signature
+    header, payload, signature = token.split(".")
+
+    # Change the first character of the payload to something different
+    new_first = "A" if payload[0] != "A" else "B"
+    tampered_payload = new_first + payload[1:]
+
+    # Put the three parts back together, keeping the ORIGINAL signature
+    tampered_token = ".".join([header, tampered_payload, signature])
+
+    with pytest.raises(jwt.InvalidTokenError):
+        jwt.decode(tampered_token, TEST_SECRET, algorithms=["HS256"])
