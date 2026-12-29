@@ -1,3 +1,5 @@
+from http.client import HTTPResponse
+
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from typing import Annotated
@@ -109,8 +111,7 @@ def show_students(teacher: Annotated[dict, Depends(get_current_teacher)]):
     return students
 
 
-@app.post("/problems")
+@app.post("/problems", status_code=201)
 def create_problem(problem: ProblemCreate, teacher: Annotated[dict, Depends(get_current_teacher)]):
-    res = add_problem(teacher["id"], problem.title, problem.lesson, problem.rubric_text, problem.assignment_text )
+    return add_problem(teacher["id"], problem.title, problem.lesson, problem.rubric_text, problem.assignment_text )
 
-    raise HTTPException(status_code=201, detail= res)
