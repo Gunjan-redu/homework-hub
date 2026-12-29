@@ -6,7 +6,7 @@ from typing import Annotated
 from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
 from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers, approve_teacher, \
-    reject_teacher, get_student_login_code, add_student, fetch_students, add_problem
+    reject_teacher, get_student_login_code, add_student, fetch_students, add_problem, get_problems
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
 from dependencies import get_current_teacher, get_current_admin
@@ -115,3 +115,6 @@ def show_students(teacher: Annotated[dict, Depends(get_current_teacher)]):
 def create_problem(problem: ProblemCreate, teacher: Annotated[dict, Depends(get_current_teacher)]):
     return add_problem(teacher["id"], problem.title, problem.lesson, problem.rubric_text, problem.assignment_text )
 
+@app.get("/problems")
+def show_problems(teacher: Annotated[dict, Depends(get_current_teacher)]):
+    return get_problems(teacher["id"])

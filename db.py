@@ -171,3 +171,16 @@ def add_problem(teacher_id, title, lesson, rubric_text, assignment_text ):
     except psycopg2.Error:
         conn.rollback()
         raise
+
+
+def get_problems(teacher_id:int):
+    try:
+        curr.execute('''SELECT id, title, lesson, created_at
+                        FROM problems
+                        WHERE teacher_id = %s
+                        ORDER BY created_at DESC''', (teacher_id,))
+        problems = curr.fetchall()
+        return  problems
+    except psycopg2.Error:
+        conn.rollback()
+        raise
