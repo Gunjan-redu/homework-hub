@@ -155,3 +155,19 @@ def fetch_students(teacher_id: int):
     except psycopg2.Error:
         conn.rollback()
         raise
+
+def add_problem(teacher_id, title, lesson, rubric_text, assignment_text ):
+    try:
+        curr.execute('''
+        INSERT INTO problems
+        (teacher_id, title, lesson, rubric_text, assignment_text)
+        VALUES (%s, %s, %s, %s, %s )
+        RETURNING id, title
+        ''', (teacher_id, title, lesson, rubric_text, assignment_text))
+        problem = curr.fetchone()
+        conn.commit()
+        return  problem
+
+    except psycopg2.Error:
+        conn.rollback()
+        raise

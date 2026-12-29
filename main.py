@@ -4,7 +4,7 @@ from typing import Annotated
 from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
 from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers, approve_teacher, \
-    reject_teacher, get_student_login_code, add_student, fetch_students
+    reject_teacher, get_student_login_code, add_student, fetch_students, add_problem
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
 from dependencies import get_current_teacher, get_current_admin
@@ -25,6 +25,13 @@ class TeacherOut(BaseModel):
 class StudentCreate(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
 
+class ProblemCreate(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=150)]
+    lesson: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=150)]
+    assignment_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=3500)]
+    rubric_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=3500)]
+
+
 @app.get("/dashboard")
 def dashboard(teacher: Annotated[dict, Depends(get_current_teacher)]):
    return  get_dashboard(teacher["id"])
@@ -41,7 +48,6 @@ def teachers_signup(teacher: TeacherCreate):
             status_code=409,
             detail="An account with this email already exists",
         )
-
 
 @app.post("/teachers/login")
 def teachers_login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
@@ -64,7 +70,6 @@ def teachers_login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):
 
     raise HTTPException(status_code=401,detail = "Email or Password is incorrect.")
 
-
 @app.get("/admin/teachers/pending")
 def teachers_pending(teacher : Annotated[dict, Depends(get_current_admin)]):
     return get_pending_teachers()
@@ -85,7 +90,6 @@ def admin_reject_teacher(teacher_id:int,  admin : Annotated[dict, Depends(get_cu
         raise HTTPException(status_code=404, detail="This id doesn't exist")
     return res
 
-
 @app.post("/students")
 def create_student(student:StudentCreate, teacher: Annotated[dict, Depends(get_current_teacher)]):
     try:
@@ -105,3 +109,8 @@ def show_students(teacher: Annotated[dict, Depends(get_current_teacher)]):
     return students
 
 
+@app.post("/problems")
+def create_problem(problem: ProblemCreate, teacher: Annotated[dict, Depends(get_current_teacher)]):
+    res = add_problem(teacher["id"], problem.title, problem.lesson, problem.rubric_text, problem.assignment_text )
+
+    raise HTTPException(status_code=201, detail= res)
