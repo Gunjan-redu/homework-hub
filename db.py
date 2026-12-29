@@ -3,6 +3,8 @@ import random
 import psycopg2
 from dotenv import load_dotenv
 import os
+
+from psycopg2.errors import UniqueViolation
 from psycopg2.extras import RealDictCursor
 
 from login_codes import generate_login_code
@@ -145,7 +147,6 @@ def add_student(student_name: str, teacher_id:int, login_code:str):
         conn.rollback()
         raise
 
-
 def fetch_students(teacher_id: int):
     try:
         curr.execute('''SELECT id, name, login_code FROM students WHERE teacher_id = %s ORDER BY name''', (teacher_id,))
@@ -172,7 +173,6 @@ def add_problem(teacher_id, title, lesson, rubric_text, assignment_text ):
         conn.rollback()
         raise
 
-
 def get_problems(teacher_id:int):
     try:
         curr.execute('''SELECT id, title, lesson, created_at
@@ -181,6 +181,40 @@ def get_problems(teacher_id:int):
                         ORDER BY created_at DESC''', (teacher_id,))
         problems = curr.fetchall()
         return  problems
+    except psycopg2.Error:
+        conn.rollback()
+        raise
+
+def get_student_for_teacher(teacher_id:int,student_id:int):
+    try:
+       curr.execute('''SELECT id FROM students WHERE teacher_id = %s AND id = %s''', (teacher_id, student_id))
+       student = curr.fetchone()
+
+       return student
+
+    except psycopg2.Error:
+        conn.rollback()
+        raise
+
+def get_problem_for_teacher(teacher_id:int, problem_id:int):
+    try:
+       curr.execute('''SELECT id FROM problems WHERE teacher_id = %s AND id = %s''', (teacher_id, problem_id))
+       problem = curr.fetchone()
+
+       return problem
+
+    except psycopg2.Error:
+        conn.rollback()
+        raise
+
+
+def assignwork(student_id:int, problem_id:int ):
+    try:
+        curr.execute('''INSERT INTO assignments (student_id, problem_id ) VALUES (%s, %s) RETURNING *''', (student_id, problem_id))
+        assignment =  curr.fetchone()
+        conn.commit()
+        return assignment
+
     except psycopg2.Error:
         conn.rollback()
         raise

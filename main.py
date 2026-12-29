@@ -6,7 +6,8 @@ from typing import Annotated
 from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
 from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers, approve_teacher, \
-    reject_teacher, get_student_login_code, add_student, fetch_students, add_problem, get_problems
+    reject_teacher, get_student_login_code, add_student, fetch_students, add_problem, get_problems, \
+    get_student_for_teacher, get_problem_for_teacher, assignwork
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
 from dependencies import get_current_teacher, get_current_admin
@@ -32,6 +33,10 @@ class ProblemCreate(BaseModel):
     lesson: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=150)]
     assignment_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=3500)]
     rubric_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=3500)]
+
+class AssignmentCreate(BaseModel):
+    student_id: Annotated[int, Field(gt=0)]
+    problem_id: Annotated[int, Field(gt=0)]
 
 
 @app.get("/dashboard")
@@ -118,3 +123,19 @@ def create_problem(problem: ProblemCreate, teacher: Annotated[dict, Depends(get_
 @app.get("/problems")
 def show_problems(teacher: Annotated[dict, Depends(get_current_teacher)]):
     return get_problems(teacher["id"])
+
+@app.post("/assignments", status_code=201)
+def assignments(assignment: AssignmentCreate, teacher:Annotated[dict, Depends(get_current_teacher)]):
+
+    student=get_student_for_teacher(teacher["id"],assignment.student_id)
+    if not student:
+        raise HTTPException(status_code= 404, detail= "Student not found" )
+
+    problem = get_problem_for_teacher(teacher["id"], assignment.problem_id)
+    if not problem:
+        raise HTTPException(status_code= 404, detail= "Problem not found" )
+
+    try:
+       return assignwork(assignment.student_id, assignment.problem_id )
+    except UniqueViolation:
+      raise HTTPException(status_code= 409 , detail= "This problem is already assigned to this student")
