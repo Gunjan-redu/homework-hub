@@ -1,5 +1,3 @@
-from http.client import HTTPResponse
-
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from typing import Annotated
@@ -15,9 +13,9 @@ from dependencies import get_current_teacher, get_current_admin
 app = FastAPI()
 
 class TeacherCreate(BaseModel):
-    name : Annotated[str,Field(min_length= 3, max_length = 100) ]
-    email: Annotated[EmailStr, Field(max_length=100)]
-    password: Annotated[str, Field(min_length = 8, max_length=72)]
+    name : Annotated[str,StringConstraints(min_length= 3, max_length = 100) ]
+    email: Annotated[EmailStr, StringConstraints(max_length=100, strip_whitespace=True)]
+    password: Annotated[str, StringConstraints(min_length = 8, max_length=72,strip_whitespace=True)]
 
 class TeacherOut(BaseModel):
     id: int

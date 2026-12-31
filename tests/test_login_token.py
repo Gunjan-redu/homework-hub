@@ -91,3 +91,4 @@ def test_tampered_token_is_rejected(monkeypatch):
 
     with pytest.raises(jwt.InvalidTokenError):
         jwt.decode(tampered_token, TEST_SECRET, algorithms=["HS256"])
+
