@@ -5,7 +5,7 @@ from auth import hash_password, verify_password
 from psycopg2.errors import UniqueViolation
 from db import get_dashboard, send_teacher_info, get_teacher_by_email, get_pending_teachers, approve_teacher, \
     reject_teacher, get_student_login_code, add_student, fetch_students, add_problem, get_problems, \
-    get_student_for_teacher, get_problem_for_teacher, add_assignment
+    get_student_for_teacher, get_problem_for_teacher, add_assignment, set_student_password, verify_student
 from login_token import create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
 from dependencies import get_current_teacher, get_current_admin
@@ -35,6 +35,11 @@ class ProblemCreate(BaseModel):
 class AssignmentCreate(BaseModel):
     student_id: Annotated[int, Field(gt=0)]
     problem_id: Annotated[int, Field(gt=0)]
+
+class StudentCredentials(BaseModel):
+    login_code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=4, max_length=20)]
+    password: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=72)]
+
 
 
 @app.get("/dashboard")
@@ -137,3 +142,16 @@ def create_assignment(assignment: AssignmentCreate, teacher:Annotated[dict, Depe
        return add_assignment(assignment.student_id, assignment.problem_id )
     except UniqueViolation:
       raise HTTPException(status_code= 409 , detail= "This problem is already assigned to this student")
+
+
+@app.post("/students/setup")
+def student_first_login(studentCredentials:StudentCredentials):
+    studentCredentials.login_code = studentCredentials.login_code.upper()
+    student = verify_student(studentCredentials.login_code)
+    if not student:
+        raise HTTPException(status_code=404, detail="Invalid login code")
+    student = set_student_password(studentCredentials.login_code,studentCredentials.password)
+    if not student:
+        raise HTTPException(status_code= 409, detail= "This student already signed up")
+    return student
+

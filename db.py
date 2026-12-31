@@ -1,4 +1,5 @@
 import random
+from http.client import HTTPException
 
 import psycopg2
 from dotenv import load_dotenv
@@ -7,6 +8,7 @@ import os
 from psycopg2.errors import UniqueViolation
 from psycopg2.extras import RealDictCursor
 
+from auth import hash_password
 from login_codes import generate_login_code
 
 load_dotenv()
@@ -215,6 +217,26 @@ def add_assignment(student_id:int, problem_id:int ):
         conn.commit()
         return assignment
 
+    except psycopg2.Error:
+        conn.rollback()
+        raise
+
+def verify_student(username:str):
+    try:
+        curr.execute("""SELECT id FROM students WHERE login_code = %s""", (username,))
+        student = curr.fetchone()
+        return student
+    except psycopg2.Error:
+        conn.rollback()
+        raise
+
+def set_student_password(student_id: str, password: str):
+    hashed_password = hash_password(password)
+    try:
+        curr.execute("""UPDATE students SET secret_pair_hash = %s WHERE login_code = %s AND  secret_pair_hash IS NULL RETURNING id, name""",(hashed_password, student_id))
+        student = curr.fetchone()
+        conn.commit()
+        return student
     except psycopg2.Error:
         conn.rollback()
         raise
