@@ -40,3 +40,4 @@ CREATE TABLE submissions (
     flagged       BOOLEAN NOT NULL DEFAULT FALSE,
     submitted_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+

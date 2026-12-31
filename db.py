@@ -208,7 +208,7 @@ def get_problem_for_teacher(teacher_id:int, problem_id:int):
         raise
 
 
-def assignwork(student_id:int, problem_id:int ):
+def add_assignment(student_id:int, problem_id:int ):
     try:
         curr.execute('''INSERT INTO assignments (student_id, problem_id ) VALUES (%s, %s) RETURNING *''', (student_id, problem_id))
         assignment =  curr.fetchone()
